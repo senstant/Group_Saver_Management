@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
-      NODE_ENV: 'production'
 
     steps:
       - name: Checkout repository
@@ -48,6 +47,8 @@ jobs:
 
       - name: Build Android Release APK
         working-directory: mobile/android
+        env:
+          NODE_ENV: 'production'
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
