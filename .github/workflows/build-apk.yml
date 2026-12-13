@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+      NODE_ENV: 'production'
 
     steps:
       - name: Checkout repository
@@ -37,6 +38,7 @@ jobs:
         working-directory: mobile
         run: |
           npm install
+          npx expo install react-native-reanimated
           npx expo install --fix
           npm run generate-icons
 
