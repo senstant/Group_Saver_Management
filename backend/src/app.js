@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const env = require('./config/env');
+const connectDB = require('./config/db');
 const apiRoutes = require('./routes');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorMiddleware');
 
@@ -33,13 +34,21 @@ const authLimiter = rateLimit({
   },
 });
 
-app.use('/api/auth', authLimiter);
+const ensureDbConnected = async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
 
 app.get('/', (_req, res) => {
   res.json({
     success: true,
     service: 'Group Saver & Personal Finance API',
     status: 'healthy',
+    runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
     timestamp: new Date().toISOString(),
   });
 });
@@ -52,7 +61,8 @@ app.get('/health', (_req, res) => {
   });
 });
 
-app.use('/api', apiRoutes);
+app.use('/api/auth', authLimiter);
+app.use('/api', ensureDbConnected, apiRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

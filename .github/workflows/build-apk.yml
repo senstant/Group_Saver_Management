@@ -1,0 +1,59 @@
+name: Build Group Saver Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Mobile Dependencies
+        working-directory: mobile
+        run: npm install
+
+      - name: Generate App Icons & Splash Assets
+        working-directory: mobile
+        run: npm run generate-icons
+
+      - name: Expo Prebuild (Android)
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: https://group-saving-management.vercel.app/api
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build Android Release APK
+        working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: https://group-saving-management.vercel.app/api
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload Group Saver APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Group-Saver-APK
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

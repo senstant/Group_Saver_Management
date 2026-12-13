@@ -5,6 +5,12 @@ const notificationController = require('../controllers/notificationController');
 
 const router = express.Router();
 
+router.get(
+  '/cron/run-checks',
+  cronAuthMiddleware,
+  notificationController.triggerManualCronCheck
+);
+
 router.post(
   '/cron/run-checks',
   cronAuthMiddleware,

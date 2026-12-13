@@ -9,7 +9,9 @@ let server = null;
 const startServer = async () => {
   try {
     await connectDB();
-    initCronJobs();
+    if (!process.env.VERCEL) {
+      initCronJobs();
+    }
 
     server = app.listen(env.PORT, () => {
       console.log(`Group Saver API server running on port ${env.PORT} (${env.NODE_ENV})`);
@@ -32,12 +34,16 @@ const shutdown = async (signal) => {
   }
 };
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+if (require.main === module) {
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 
-process.on('unhandledRejection', (err) => {
-  console.error('Unhandled Promise Rejection:', err);
-  shutdown('unhandledRejection');
-});
+  process.on('unhandledRejection', (err) => {
+    console.error('Unhandled Promise Rejection:', err);
+    shutdown('unhandledRejection');
+  });
 
-startServer();
+  startServer();
+}
+
+module.exports = app;
